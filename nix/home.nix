@@ -396,21 +396,10 @@ in {
     skills = {
       yomiyasu = "${yomiyasu}/skills/yomiyasu";
     };
-    # 調査時にPerplexityで検索できるようにするMCPサーバー
-    # APIキーはNixストアに書かないよう、実行時の環境変数 PERPLEXITY_API_KEY から展開させる
-    mcpServers = {
-      perplexity = {
-        type = "stdio";
-        command = "${pkgs.nodejs}/bin/npx";
-        args = ["-y" "@perplexity-ai/mcp-server"];
-        env = {
-          PERPLEXITY_API_KEY = "\${PERPLEXITY_API_KEY}";
-        };
-      };
-    };
+    # 全プロジェクト共通の ~/.claude/CLAUDE.md
     context = ''
-      # 調査について
-      - Web上の情報を調べるときは、Perplexity MCP（`mcp__plugin_hm_perplexity__*`）のツールを使う
+      # 日本語の文章について
+      - 日本語の文章（ドキュメント、コメント、PRの説明、返答など）を書いたら、yomiyasu スキルを使って推敲する
     '';
     settings.hooks = {
       Notification = [
