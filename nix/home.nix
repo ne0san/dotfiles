@@ -38,6 +38,13 @@
     vendorHash = "sha256-gy2aPcOrhN1M27qYiqRvNjy987Oh7/MHMvbRLEpV3Iw=";
     subPackages = ["cmd/tle"];
   };
+  # Claude Code用スキル: AIが生成した日本語を読みやすく推敲する（/yomiyasu で呼び出す）
+  yomiyasu = pkgs.fetchFromGitHub {
+    owner = "nanaism";
+    repo = "yomiyasu";
+    rev = "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"; # v3.4.1
+    hash = "sha256-fFMFGMrXDIhUTHnzn/wFU3rRw2mFw2diGf2lT9iXxiw=";
+  };
   notify = msg:
     if pkgs.stdenv.isDarwin
     then "${pkgs.terminal-notifier}/bin/terminal-notifier -title 'Claude Code' -message '${msg}'"
@@ -386,6 +393,14 @@ in {
 
   programs.claude-code = {
     enable = true;
+    skills = {
+      yomiyasu = "${yomiyasu}/skills/yomiyasu";
+    };
+    # 全プロジェクト共通の ~/.claude/CLAUDE.md
+    context = ''
+      # 日本語の文章について
+      - 日本語の文章（ドキュメント、コメント、PRの説明、返答など）を書いたら、yomiyasu スキルを使って推敲する
+    '';
     settings.hooks = {
       Notification = [
         {
