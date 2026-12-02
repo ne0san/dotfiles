@@ -26,6 +26,17 @@
     nixvim.url = "github:nix-community/nixvim";
   };
 
+  nixConfig = {
+    extra-substituters = [
+      "https://ne0san-dotfiles.cachix.org"
+      "https://nix-community.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "ne0san-dotfiles.cachix.org-1:lxVYHCRNV+DBqzE0FfWd8d2XFQwyDtifmFmuKw6megE="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
+  };
+
   outputs = {
     nixpkgs,
     nix-darwin,
