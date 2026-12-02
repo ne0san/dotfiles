@@ -11,7 +11,7 @@
     ];
   # Nix設定
   nix.settings.experimental-features = "nix-command flakes";
-  nix.settings.trusted-users = ["root" "@admin"];
+  nix.settings.trusted-users = ["root" "@admin" "@wheel"];
 
   system.primaryUser = username;
 
