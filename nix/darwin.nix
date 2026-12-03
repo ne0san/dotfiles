@@ -101,7 +101,7 @@
   # キーボード設定
   system.keyboard = {
     enableKeyMapping = true;
-    remapCapsLockToControl = true; # CapsLockをControlに変更
+    # remapCapsLockToControl = true; # CapsLockをControlに変更
   };
 
   # 起動音をオフ
