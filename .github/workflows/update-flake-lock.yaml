@@ -1,0 +1,60 @@
+name: Update flake.lock
+
+on:
+  schedule:
+    # 毎週土曜 03:17 (JST) = 金曜 18:17 (UTC)
+    - cron: "17 18 * * 5"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: macos-26
+    env:
+      # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、
+      # ローカル(ne0san)と同じ値にしてビルド結果のハッシュを揃え、キャッシュをヒットさせる
+      USER: ne0san
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix
+        with:
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # nix flake updateを実行し、更新後のflake.lockでPRを作成(既にあれば更新)する
+      - name: Update flake.lock and create PR
+        id: update
+        uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          pr-title: "flake.lockを更新"
+
+      # 以降のビルドを確実にPRと同じflake.lockで行うため、PRのブランチを取得する
+      - name: Checkout PR branch
+        if: steps.update.outputs.pull-request-number != ''
+        run: |
+          git fetch origin update_flake_lock_action
+          git checkout --detach FETCH_HEAD
+
+      # 更新後のflake.lockでビルドし、ビルド結果はジョブ終了時にcachixへpushされる
+      # (GITHUB_TOKENで作ったPRでは他のワークフローが動かないため、ここでビルドする)
+      - name: Build homeConfigurations
+        if: steps.update.outputs.pull-request-number != ''
+        # USER/currentSystem参照のため--impure必須
+        run: nix build --impure --show-trace --no-link .#homeConfigurations.ne0san.activationPackage
+
+      - name: Build darwinConfigurations
+        if: steps.update.outputs.pull-request-number != ''
+        # USER参照のため--impure必須
+        run: nix build --impure --show-trace --no-link .#darwinConfigurations.ne0san.system
+
+      - name: Print disk usage
+        run: df -h
