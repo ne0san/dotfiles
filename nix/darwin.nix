@@ -12,6 +12,17 @@
   # Nix設定
   nix.settings.experimental-features = "nix-command flakes";
   nix.settings.trusted-users = ["root" "@admin" "@wheel"];
+  # バイナリキャッシュ(cachix)
+  # substituters/trusted-public-keysを直接指定するとcache.nixos.orgのデフォルト値が
+  # 上書きされて消えるため、extra-*で追加する
+  nix.settings.extra-substituters = [
+    "https://ne0san-dotfiles.cachix.org"
+    "https://nix-community.cachix.org"
+  ];
+  nix.settings.extra-trusted-public-keys = [
+    "ne0san-dotfiles.cachix.org-1:lxVYHCRNV+DBqzE0FfWd8d2XFQwyDtifmFmuKw6megE="
+    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+  ];
 
   system.primaryUser = username;
 

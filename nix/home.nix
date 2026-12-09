@@ -84,6 +84,7 @@ in {
       fd
       dotnet-sdk_10
       awscli2
+      cachix # バイナリキャッシュ(ne0san-dotfiles.cachix.org)へのpush用
       inputs.ipi.packages.${pkgs.stdenv.hostPlatform.system}.default
     ]
     # masはmacOS専用（Mac App StoreのCLI）なので、mac以外では入れない
