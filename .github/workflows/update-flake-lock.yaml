@@ -17,10 +17,6 @@ permissions:
 jobs:
   update:
     runs-on: macos-26
-    env:
-      # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、
-      # ローカル(ne0san)と同じ値にしてビルド結果のハッシュを揃え、キャッシュをヒットさせる
-      USER: ne0san
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -47,11 +43,21 @@ jobs:
       # 更新後のflake.lockでビルドし、ビルド結果はジョブ終了時にcachixへpushされる
       # (GITHUB_TOKENで作ったPRでは他のワークフローが動かないため、ここでビルドする)
       - name: Build homeConfigurations
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
         if: steps.update.outputs.pull-request-number != ''
         # USER/currentSystem参照のため--impure必須
         run: nix build --impure --show-trace --no-link .#homeConfigurations.ne0san.activationPackage
 
       - name: Build darwinConfigurations
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
         if: steps.update.outputs.pull-request-number != ''
         # USER参照のため--impure必須
         run: nix build --impure --show-trace --no-link .#darwinConfigurations.ne0san.system

@@ -16,10 +16,6 @@ on:
 jobs:
   build:
     runs-on: macos-26
-    env:
-      # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、
-      # ローカル(ne0san)と同じ値にしてビルド結果のハッシュを揃え、キャッシュをヒットさせる
-      USER: ne0san
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -31,10 +27,20 @@ jobs:
           skipPush: ${{ github.event_name == 'pull_request' }}
 
       - name: Build homeConfigurations
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
         # USER/currentSystem参照のため--impure必須
         run: nix build --impure --show-trace --no-link .#homeConfigurations.ne0san.activationPackage
 
       - name: Build darwinConfigurations
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
         # USER参照のため--impure必須
         run: nix build --impure --show-trace --no-link .#darwinConfigurations.ne0san.system
 
