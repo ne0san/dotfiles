@@ -38,8 +38,11 @@
   # (darwinConfigurations = true / homeConfigurations = false)を表す。
   # 使わない方のエイリアス(drsw/hmsw)はshellAbbrs/shellAliasesに含めず、
   # コマンド自体が存在しない状態にする
+  # drswはcachix watch-execで包み、実行中にローカルでビルドされたstore path
+  # (=キャッシュにヒットしなかったもの)をne0san-dotfiles.cachix.orgへpushする
+  # (事前に cachix authtoken <token> でトークンの保存が必要)
   drswAliasAttrs = lib.optionalAttrs darwinManagesHomeManager {
-    drsw = "sudo USER=$USER darwin-rebuild switch --flake ~/dotfiles#ne0san --impure";
+    drsw = "cachix watch-exec ne0san-dotfiles -- sudo USER=$USER darwin-rebuild switch --flake ~/dotfiles#ne0san --impure";
   };
   hmswAliasAttrs = lib.optionalAttrs (!darwinManagesHomeManager) {
     hmsw = "home-manager switch --flake ~/dotfiles#ne0san --impure -b backup";
