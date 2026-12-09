@@ -2,8 +2,8 @@ name: Update flake.lock
 
 on:
   schedule:
-    # 毎週土曜 03:17 (JST) = 金曜 18:17 (UTC)
-    - cron: "17 18 * * 5"
+    # 毎週土曜 00:00 (JST) = 金曜 15:00 (UTC)
+    - cron: "0 15 * * 5"
   workflow_dispatch:
 
 concurrency:
