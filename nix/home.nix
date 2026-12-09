@@ -11,21 +11,6 @@
     if isDarwin
     then "/Users/${username}"
     else "/home/${username}";
-  # ローカルのgit識別情報を読み込む（make git-identity で生成）
-  # ~/.config/git-identity-{name,email} からユーザー情報を取得
-  configDir = "${homeDirectory}/.config";
-  gitUserName = let
-    f = "${configDir}/git-identity-name";
-  in
-    if builtins.pathExists f
-    then builtins.replaceStrings ["\n"] [""] (builtins.readFile f)
-    else "unknown";
-  gitUserEmail = let
-    f = "${configDir}/git-identity-email";
-  in
-    if builtins.pathExists f
-    then builtins.replaceStrings ["\n"] [""] (builtins.readFile f)
-    else "unknown@example.com";
   tle = pkgs.buildGoModule {
     pname = "tle";
     version = "1.2.0";
@@ -316,11 +301,14 @@ in {
       ".DS_Store"
     ];
 
+    # ユーザー名/メールはNixの評価に含めず、make git-identity で生成した
+    # ローカルファイルをgitが実行時に読む。生成物にユーザー情報が入らないため、
+    # CIとローカルでビルド結果のハッシュが揃い、cachixにも個人情報が上がらない
+    includes = [
+      {path = "~/.config/git/identity";}
+    ];
+
     settings = {
-      user = {
-        name = gitUserName;
-        email = gitUserEmail;
-      };
       init = {
         defaultBranch = "main";
         templatedir = "${homeDirectory}/.git-templates/git-secrets/";
@@ -345,11 +333,10 @@ in {
 
   programs.jujutsu = {
     enable = true;
+    # ユーザー名/メールはgitと同じ理由でNixの評価に含めず、
+    # make git-identity で生成する ~/.config/jj/conf.d/identity.toml から読む
+    # (jjはconfig.tomlの後にconf.d/*.tomlを読み込む)
     settings = {
-      user = {
-        name = gitUserName;
-        email = gitUserEmail;
-      };
       ui = {
         default-command = "log";
       };

@@ -32,16 +32,18 @@ nix:
 	@echo $$PATH
 	@echo "\033[0;32mDone.\033[0m"
 
-# ローカルのgit識別情報ファイルを生成（リポジトリには含まれない）
-# home.nixはこのファイルを参照してgitのuser.nameとuser.emailを設定する
+# ローカルのgit/jj識別情報ファイルを生成（リポジトリには含まれない）
+# home.nixの設定により、git/jjが実行時にこれらのファイルからuser.nameとuser.emailを読む
+#   ~/.config/git/identity           (gitのinclude)
+#   ~/.config/jj/conf.d/identity.toml (jjのconf.d)
 git-identity:
 	@printf "\033[0;34mGit username: \033[0m"; \
 	read name; \
 	printf "\033[0;34mGit email: \033[0m"; \
 	read email; \
-	mkdir -p $$HOME/.config; \
-	printf "%s" "$$name" > $$HOME/.config/git-identity-name; \
-	printf "%s" "$$email" > $$HOME/.config/git-identity-email; \
-	echo "\033[0;32mGit identity saved to ~/.config/git-identity-{name,email}\033[0m"
+	mkdir -p $$HOME/.config/git $$HOME/.config/jj/conf.d; \
+	printf '[user]\n\tname = "%s"\n\temail = "%s"\n' "$$name" "$$email" > $$HOME/.config/git/identity; \
+	printf '[user]\nname = "%s"\nemail = "%s"\n' "$$name" "$$email" > $$HOME/.config/jj/conf.d/identity.toml; \
+	echo "\033[0;32mIdentity saved to ~/.config/git/identity and ~/.config/jj/conf.d/identity.toml\033[0m"
 
 .PHONY: all phase1 phase2 phase3 xcode brew nix git-identity
