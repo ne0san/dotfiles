@@ -70,7 +70,6 @@ in {
       gh
       tle
       fd
-      dotnet-sdk_10
       awscli2
       cachix # バイナリキャッシュ(ne0san-dotfiles.cachix.org)へのpush用
       inputs.ipi.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -245,7 +244,6 @@ in {
         ll = "ls -alF";
         flupd = "nix flake update --flake ~/dotfiles";
         freload = "source ~/.config/fish/config.fish";
-        fsi = "dotnet fsi";
         dev = "~/Documents/Develop/";
       }
       // drswAliasAttrs // hmswAliasAttrs;
