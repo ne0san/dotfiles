@@ -31,7 +31,7 @@
     hash = "sha256-fFMFGMrXDIhUTHnzn/wFU3rRw2mFw2diGf2lT9iXxiw=";
   };
   notify = msg:
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "${pkgs.terminal-notifier}/bin/terminal-notifier -title 'Claude Code' -message '${msg}'"
     else "${lib.getExe' pkgs.libnotify "notify-send"} 'Claude Code' '${msg}'";
   # darwinManagesHomeManagerは、直近にどちらのflake出力で反映したか
