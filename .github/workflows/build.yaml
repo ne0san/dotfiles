@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - "**.nix"
       - "flake.lock"
@@ -26,16 +26,23 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipPush: ${{ github.event_name == 'pull_request' }}
 
-      - name: Build devShell
-        run: nix develop --show-trace -c true
-
       - name: Build homeConfigurations
-        # .#homeConfigurations.${自分の定義しているアトリビュート名}.activationPackage に変更
-        run: nix build --show-trace --no-link .#homeConfigurations.default.activationPackage
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
+        # USER/currentSystem参照のため--impure必須
+        run: nix build --impure --show-trace --no-link .#homeConfigurations.ne0san.activationPackage
 
       - name: Build darwinConfigurations
-        # .#darwinConfigurations.${自分の定義しているアトリビュート名}.system に変更
-        run: nix build --show-trace --no-link .#darwinConfigurations.default.system
+        env:
+          # flake.nixはbuiltins.getEnv "USER"でユーザー名を決めるため、ローカル(ne0san)と
+          # 同じ値にしてビルド結果のハッシュを揃える。ジョブ全体に設定するとNixのインストーラーが
+          # USERのユーザーにchownしようとして失敗するため、ビルドのステップだけに設定する
+          USER: ne0san
+        # USER参照のため--impure必須
+        run: nix build --impure --show-trace --no-link .#darwinConfigurations.ne0san.system
 
       - name: Print disk usage
         run: df -h
