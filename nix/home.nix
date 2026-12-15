@@ -384,6 +384,13 @@ in {
     enable = true;
     skills = {
       yomiyasu = "${yomiyasu}/skills/yomiyasu";
+      # 計画（plan）を5セクション・3段・1行まとめで書かせる
+      readable-plan = ./claude/skills/readable-plan;
+    };
+    # 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する mod
+    # ~/.claude/skills/plan-fold にフォルダ丸ごと1本のリンクで置かれ、個人プラグインとして読まれる
+    plugins = {
+      plan-fold = ./claude/plugins/plan-fold;
     };
     # 全プロジェクト共通の ~/.claude/CLAUDE.md
     context = ''
