@@ -380,17 +380,18 @@ in {
     nix-direnv.enable = true;
   };
 
+  # 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する mod
+  # programs.claude-code.plugins は中身をひとつずつリンクし直すため、Claude Code が
+  # 「Path escapes plugin directory」で読み込みを拒否する。home.file でフォルダ丸ごと
+  # 1本のリンクにして置き、~/.claude/skills/plan-fold から個人プラグインとして読ませる
+  home.file.".claude/skills/plan-fold".source = ./claude/plugins/plan-fold;
+
   programs.claude-code = {
     enable = true;
     skills = {
       yomiyasu = "${yomiyasu}/skills/yomiyasu";
       # 計画（plan）を5セクション・3段・1行まとめで書かせる
       readable-plan = ./claude/skills/readable-plan;
-    };
-    # 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する mod
-    # ~/.claude/skills/plan-fold にフォルダ丸ごと1本のリンクで置かれ、個人プラグインとして読まれる
-    plugins = {
-      plan-fold = ./claude/plugins/plan-fold;
     };
     # 全プロジェクト共通の ~/.claude/CLAUDE.md
     context = ''
