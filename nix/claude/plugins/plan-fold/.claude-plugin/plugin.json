@@ -1,6 +1,0 @@
-{
-  "name": "plan-fold",
-  "version": "0.1.0",
-  "description": "計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する",
-  "types": "./types/index.d.ts"
-}

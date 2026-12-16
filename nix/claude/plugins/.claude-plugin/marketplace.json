@@ -1,5 +1,0 @@
-{
-  "name": "dotfiles",
-  "owner": { "name": "ne0san" },
-  "plugins": [{ "name": "plan-fold", "source": "./plan-fold" }]
-}
