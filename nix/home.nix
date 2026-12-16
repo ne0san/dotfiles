@@ -381,10 +381,16 @@ in {
   };
 
   # 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する mod
-  # programs.claude-code.plugins は中身をひとつずつリンクし直すため、Claude Code が
-  # 「Path escapes plugin directory」で読み込みを拒否する。home.file でフォルダ丸ごと
-  # 1本のリンクにして置き、~/.claude/skills/plan-fold から個人プラグインとして読ませる
-  home.file.".claude/skills/plan-fold".source = ./claude/plugins/plan-fold;
+  # シンボリックリンクで置くと、Claude Code がフックのファイルの実体（Nix ストア）を
+  # 「Path escapes plugin directory」としてプラグインの外と判定し、読み込みを拒否する。
+  # そのためリンクを使わず、反映のたびに ~/.claude/skills/plan-fold へ実ファイルをコピーする
+  home.activation.claudePlanFold = lib.hm.dag.entryAfter ["linkGeneration"] ''
+    planFoldTarget=${lib.escapeShellArg "${homeDirectory}/.claude/skills/plan-fold"}
+    run rm -rf "$planFoldTarget"
+    run mkdir -p "$(dirname "$planFoldTarget")"
+    run cp -R ${./claude/plugins/plan-fold} "$planFoldTarget"
+    run chmod -R u+w "$planFoldTarget"
+  '';
 
   programs.claude-code = {
     enable = true;
