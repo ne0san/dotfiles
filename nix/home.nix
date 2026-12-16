@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   username,
@@ -379,6 +380,12 @@ in {
     enable = true;
     nix-direnv.enable = true;
   };
+
+  # programs.claude-code が置く settings.json と known_marketplaces.json は、Claude Code が
+  # 実行中に自分で書き換えて普通のファイルになることがある。退避（.backup）を作らずに
+  # 宣言どおりの内容で上書きし、Nix に書いたものだけが有効な状態に戻す
+  home.file."${config.programs.claude-code.configDir}/settings.json".force = true;
+  home.file."${config.programs.claude-code.configDir}/plugins/known_marketplaces.json".force = true;
 
   programs.claude-code = {
     enable = true;
