@@ -28,6 +28,18 @@
     # nvim-ufo lspベースの折りたたみ
     nvim-ufo = {
       enable = true;
+      settings = {
+        # markdownはLSPがないとindentにフォールバックして見出しで折りたためないため、
+        # treesitter(section単位で見出しレベルごとに入れ子になる)を使う
+        provider_selector.__raw = ''
+          function(_, filetype, _)
+            if filetype == "markdown" then
+              return { "treesitter", "indent" }
+            end
+            return { "lsp", "indent" }
+          end
+        '';
+      };
     };
 
     # フォーマッタ
