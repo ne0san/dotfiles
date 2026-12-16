@@ -380,24 +380,22 @@ in {
     nix-direnv.enable = true;
   };
 
-  # 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する mod
-  # シンボリックリンクで置くと、Claude Code がフックのファイルの実体（Nix ストア）を
-  # 「Path escapes plugin directory」としてプラグインの外と判定し、読み込みを拒否する。
-  # そのためリンクを使わず、反映のたびに ~/.claude/skills/plan-fold へ実ファイルをコピーする
-  home.activation.claudePlanFold = lib.hm.dag.entryAfter ["linkGeneration"] ''
-    planFoldTarget=${lib.escapeShellArg "${homeDirectory}/.claude/skills/plan-fold"}
-    run rm -rf "$planFoldTarget"
-    run mkdir -p "$(dirname "$planFoldTarget")"
-    run cp -R ${./claude/plugins/plan-fold} "$planFoldTarget"
-    run chmod -R u+w "$planFoldTarget"
-  '';
-
   programs.claude-code = {
     enable = true;
     skills = {
       yomiyasu = "${yomiyasu}/skills/yomiyasu";
       # 計画（plan）を5セクション・3段・1行まとめで書かせる
       readable-plan = ./claude/skills/readable-plan;
+    };
+    # nix/claude/plugins をマーケットプレイス「dotfiles」として登録し、そこから mod を有効にする
+    # plan-fold: 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する
+    # （plugins オプションや home.file のリンクで置くと、Claude Code が
+    #   「Path escapes plugin directory」で読み込みを拒否するため、この形にしている）
+    marketplaces = {
+      dotfiles = ./claude/plugins;
+    };
+    settings.enabledPlugins = {
+      "plan-fold@dotfiles" = true;
     };
     # 全プロジェクト共通の ~/.claude/CLAUDE.md
     context = ''
