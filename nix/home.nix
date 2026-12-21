@@ -381,11 +381,9 @@ in {
     nix-direnv.enable = true;
   };
 
-  # programs.claude-code が置く settings.json と known_marketplaces.json は、Claude Code が
-  # 実行中に自分で書き換えて普通のファイルになることがある。退避（.backup）を作らずに
-  # 宣言どおりの内容で上書きし、Nix に書いたものだけが有効な状態に戻す
+  # programs.claude-code が置く settings.json は、Claude Code が実行中に自分で書き換えて
+  # 普通のファイルになることがある。退避（.backup）を作らずに宣言どおりの内容で上書きする
   home.file."${config.programs.claude-code.configDir}/settings.json".force = true;
-  home.file."${config.programs.claude-code.configDir}/plugins/known_marketplaces.json".force = true;
 
   programs.claude-code = {
     enable = true;
@@ -393,16 +391,6 @@ in {
       yomiyasu = "${yomiyasu}/skills/yomiyasu";
       # 計画（plan）を5セクション・3段・1行まとめで書かせる
       readable-plan = ./claude/skills/readable-plan;
-    };
-    # nix/claude/plugins をマーケットプレイス「dotfiles」として登録し、そこから mod を有効にする
-    # plan-fold: 計画など見出しで区切られた Markdown を、パネルで折りたたみとチェック付きで表示する
-    # （plugins オプションや home.file のリンクで置くと、Claude Code が
-    #   「Path escapes plugin directory」で読み込みを拒否するため、この形にしている）
-    marketplaces = {
-      dotfiles = ./claude/plugins;
-    };
-    settings.enabledPlugins = {
-      "plan-fold@dotfiles" = true;
     };
     # 全プロジェクト共通の ~/.claude/CLAUDE.md
     context = ''
