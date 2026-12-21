@@ -58,6 +58,7 @@
       "thebrowsercompany-dia"
       "google-japanese-ime"
       "gcenx/wine/wine-crossover"
+      "claude-duet"
     ];
   };
   # macOS システムデフォルト設定
