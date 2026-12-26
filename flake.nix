@@ -12,6 +12,10 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # devenv専用。最新のnixpkgsではlibgit2 2.0.0とclang 23の影響でdevenv(と依存のzig)が
+    # ビルドできないため、cache.nixos.orgにビルド済みのdevenvがあるリビジョンに固定する。
+    # TODO: nixpkgs側が修正されたら、このinputを削除してhome.nixでpkgs.devenvを使う
+    nixpkgs-devenv.url = "github:nixos/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
     nix-darwin = {
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";

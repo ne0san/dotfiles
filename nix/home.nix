@@ -24,18 +24,8 @@
     vendorHash = "sha256-gy2aPcOrhN1M27qYiqRvNjy987Oh7/MHMvbRLEpV3Iw=";
     subPackages = ["cmd/tle"];
   };
-  # nixpkgsのnixComponents_gitがlibgit2 2.0.0を使うようになったが、devenvが内部でビルドする
-  # Nix 2.35のフォークは2.0.0のAPIに未対応でコンパイルに失敗するため、1.x系に戻す
-  # TODO: nixpkgs側のdevenvが修正されたら、このoverrideを削除してpkgs.devenvに戻す
-  devenv = pkgs.devenv.override {
-    nixVersions =
-      pkgs.nixVersions
-      // {
-        nixComponents_git = pkgs.nixVersions.nixComponents_git.overrideScope (_: _: {
-          inherit (pkgs) libgit2;
-        });
-      };
-  };
+  # 最新のnixpkgsではdevenvがビルドできないため、ビルド可能なリビジョンから取る(詳細はflake.nix)
+  devenv = inputs.nixpkgs-devenv.legacyPackages.${pkgs.stdenv.hostPlatform.system}.devenv;
   # Claude Code用スキル: AIが生成した日本語を読みやすく推敲する（/yomiyasu で呼び出す）
   yomiyasu = pkgs.fetchFromGitHub {
     owner = "nanaism";
@@ -67,7 +57,7 @@ in {
   home.stateVersion = "25.05";
   home.packages = with pkgs;
     [
-      # with pkgsよりletの束縛が優先されるため、上で定義したoverride版が入る
+      # with pkgsよりletの束縛が優先されるため、上で定義したdevenvが入る
       devenv
       ripgrep
       cmake
