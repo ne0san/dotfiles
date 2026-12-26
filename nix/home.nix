@@ -24,6 +24,8 @@
     vendorHash = "sha256-gy2aPcOrhN1M27qYiqRvNjy987Oh7/MHMvbRLEpV3Iw=";
     subPackages = ["cmd/tle"];
   };
+  # 最新のnixpkgsではdevenvがビルドできないため、ビルド可能なリビジョンから取る(詳細はflake.nix)
+  devenv = inputs.nixpkgs-devenv.legacyPackages.${pkgs.stdenv.hostPlatform.system}.devenv;
   # Claude Code用スキル: AIが生成した日本語を読みやすく推敲する（/yomiyasu で呼び出す）
   yomiyasu = pkgs.fetchFromGitHub {
     owner = "nanaism";
@@ -55,6 +57,7 @@ in {
   home.stateVersion = "25.05";
   home.packages = with pkgs;
     [
+      # with pkgsよりletの束縛が優先されるため、上で定義したdevenvが入る
       devenv
       ripgrep
       cmake
