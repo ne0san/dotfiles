@@ -32,6 +32,8 @@ jobs:
         uses: DeterminateSystems/update-flake-lock@v29
         with:
           pr-title: "flake.lockを更新"
+          # PR作成時にGitHubからメール通知が届くよう、担当者に設定する
+          pr-assignees: ne0san
 
       # 以降のビルドを確実にPRと同じflake.lockで行うため、PRのブランチを取得する
       - name: Checkout PR branch
