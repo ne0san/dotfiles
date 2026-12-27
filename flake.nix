@@ -50,10 +50,9 @@
   } @ inputs: let
     system = "aarch64-darwin";
     username = builtins.getEnv "USER";
-    # home.nixのunfreeパッケージ(1password-cli, claude-code)を許可するpkgs
+    # home.nixのunfreeパッケージ(claude-code)を許可するpkgs
     unfreePredicate = pkg:
       builtins.elem (nixpkgs.lib.getName pkg) [
-        "1password-cli"
         "claude-code"
       ];
     # home-manager単体は、既にUSER取得で--impure運用な点を踏まえ、
