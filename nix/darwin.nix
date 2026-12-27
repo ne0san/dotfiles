@@ -6,7 +6,6 @@
 }: {
   nixpkgs.config.allowUnfreePredicate = pkg:
     builtins.elem (lib.getName pkg) [
-      "1password-cli"
       "claude-code"
     ];
   # Nix設定
@@ -48,7 +47,7 @@
     ];
 
     casks = [
-      "1password"
+      "bitwarden"
       "font-0xproto-nerd-font"
       "font-daddy-time-mono-nerd-font"
       "font-hack-nerd-font"

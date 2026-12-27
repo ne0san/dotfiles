@@ -70,7 +70,7 @@ in {
       nerd-fonts.fira-code
       nerd-fonts.symbols-only
       gopls
-      _1password-cli
+      bitwarden-cli
       gh
       tle
       fd
