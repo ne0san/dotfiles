@@ -56,11 +56,8 @@
           "*" = [ "trim_whitespace" ];
         };
 
-        # 保存時に自動フォーマット (オプション)
-        format_on_save = {
-          timeout_ms = 500;
-          lsp_format = "fallback";
-        };
+        # 保存時に、gitのindexから変更した行だけを自動フォーマット (lua/format-changed.nix)
+        format_on_save.__raw = "function(bufnr) return format_on_save_changed(bufnr) end";
       };
     };
 
